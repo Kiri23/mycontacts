@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mycontacts-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      # Atado a la IP de Tailscale: accesible con TablePlus desde la red
+      # privada, cerrado desde internet. La API no usa este puerto — le habla
+      # a la base por la red interna de Docker.
+      - "100.93.155.2:1433:1433"
+    volumes:
+      - mycontacts-data:/var/opt/mssql
+
+  backend:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    container_name: mycontacts-backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Server=db,1433;Database=myContacts;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+    ports:
+      - "80:8080"
+    volumes:
+      # El código vive en el host y se monta vivo. Editás en VS Code y
+      # dotnet watch recompila dentro del contenedor.
+      - ./api:/src
+      # Volúmenes anónimos: el build del contenedor no pisa el del host ni
+      # al revés. Sin esto, obj/ y bin/ se corrompen entre ambos.
+      - /src/bin
+      - /src/obj
+
+volumes:
+  mycontacts-data:

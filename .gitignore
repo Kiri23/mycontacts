@@ -1,0 +1,15 @@
+# credenciales
+.env
+
+# notas personales de infra — no parte del entregable
+NOTES.local.md
+DECISIONS.md
+
+# .NET
+bin/
+obj/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
