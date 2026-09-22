@@ -7,6 +7,8 @@ set dotenv-load := true
 
 DB_CONTAINER := "mycontacts-db"
 SQLCMD := "/opt/mssql-tools18/bin/sqlcmd"
+DB_HOST := "100.93.155.2,1433"
+EF_CONN := "Server=" + DB_HOST + ";Database=myContacts;User Id=sa;TrustServerCertificate=True"
 
 # Lista las recetas
 default:
@@ -72,3 +74,18 @@ contracts:
 # uso: just validate export.xml
 validate FILE:
     xmllint --schema contracts/schema.xsd {{FILE}} --noout
+
+# --- migraciones de EF Core ---
+
+# Crea una migracion nueva
+# uso: just migration InitialCreate
+migration NAME:
+    cd api && ConnectionStrings__Default="{{EF_CONN}};Password=$MSSQL_SA_PASSWORD" dotnet ef migrations add {{NAME}}
+
+# Aplica las migraciones pendientes a la base
+migrate:
+    cd api && ConnectionStrings__Default="{{EF_CONN}};Password=$MSSQL_SA_PASSWORD" dotnet ef database update
+
+# Lista las migraciones y cuales estan aplicadas
+migrations:
+    cd api && ConnectionStrings__Default="{{EF_CONN}};Password=$MSSQL_SA_PASSWORD" dotnet ef migrations list
