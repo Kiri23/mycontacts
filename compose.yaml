@@ -25,8 +25,6 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: "Server=db,1433;Database=myContacts;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
-    ports:
-      - "80:8080"
     volumes:
       # El código vive en el host y se monta vivo. Editás en VS Code y
       # dotnet watch recompila dentro del contenedor.
@@ -36,5 +34,35 @@ services:
       - /src/bin
       - /src/obj
 
+  web:
+    build:
+      context: ./web/myContact
+      dockerfile: Dockerfile.dev
+    container_name: mycontacts-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:4200:4200"
+    volumes:
+      - ./web/myContact:/app
+      - /app/node_modules
+
+  caddy:
+    image: caddy:2
+    container_name: mycontacts-caddy
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "2.24.108.234:80:80"
+      - "2.24.108.234:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
 volumes:
   mycontacts-data:
+  caddy-data:
+  caddy-config:
