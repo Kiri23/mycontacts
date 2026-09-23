@@ -2,14 +2,15 @@ name: mycontacts-dev
 
 services:
   backend:
-    build:
-      context: ./api
-      dockerfile: Dockerfile.dev
-    image: mycontacts-backend:dev
+    image: mcr.microsoft.com/dotnet/sdk:10.0
     container_name: mycontacts-dev-backend
     restart: unless-stopped
+    working_dir: /src
+    command: ["dotnet", "watch", "run", "--no-launch-profile"]
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      DOTNET_USE_POLLING_FILE_WATCHER: "false"
       ConnectionStrings__Default: "Server=100.93.155.2,1433;Database=myContacts;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
     volumes:
       # El código vive en el host y se monta vivo. Editás en VS Code y
@@ -21,12 +22,11 @@ services:
       - /src/obj
 
   web:
-    build:
-      context: ./web/myContact
-      dockerfile: Dockerfile.dev
-    image: mycontacts-web:dev
+    image: node:22
     container_name: mycontacts-dev-web
     restart: unless-stopped
+    working_dir: /app
+    command: ["sh", "-c", "npm install && exec npx ng serve --host 0.0.0.0"]
     depends_on:
       - backend
     ports:
