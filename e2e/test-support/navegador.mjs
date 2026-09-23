@@ -2,6 +2,10 @@ import puppeteer from 'puppeteer-core';
 
 export const BASE = process.env.E2E_BASE || 'http://vps2.tailc0560d.ts.net:4200';
 
+const DESTINOS_DESECHABLES = ['http://vps2.tailc0560d.ts.net:4200'];
+
+export const PUEDE_ESCRIBIR = DESTINOS_DESECHABLES.includes(BASE);
+
 export async function abrirNavegador() {
   const args = ['--no-sandbox'];
   if (process.env.E2E_HOST_RULES) {
