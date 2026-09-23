@@ -2,6 +2,14 @@ export function porTest(nombre) {
   return `[data-test="${nombre}"]`;
 }
 
+export function porRol(rol, nombre) {
+  return `::-p-aria([name="${nombre}"][role="${rol}"])`;
+}
+
+export function porTexto(texto) {
+  return `::-p-text(${texto})`;
+}
+
 export async function esperarQue(page, expresion, limiteMs = 8000) {
   await page.waitForFunction(expresion, { timeout: limiteMs });
 }
@@ -24,7 +32,12 @@ export async function recargar(page) {
 }
 
 export async function irAtras(page) {
-  await page.evaluate(() => history.back());
+  await page.evaluate(() => {
+    return new Promise((listo) => {
+      window.addEventListener('popstate', () => listo(), { once: true });
+      history.back();
+    });
+  });
 }
 
 export async function empezarSinSesion(page) {
@@ -36,6 +49,10 @@ export async function empezarSinSesion(page) {
 export async function escribir(page, selector, texto) {
   await page.waitForSelector(selector);
   await page.type(selector, texto);
+}
+
+export async function esperarElemento(page, selector) {
+  await page.waitForSelector(selector);
 }
 
 export async function hacerClic(page, selector) {

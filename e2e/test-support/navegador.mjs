@@ -13,6 +13,7 @@ export async function abrirNavegador() {
     args,
   });
   const page = await browser.newPage();
+  page.setDefaultTimeout(8000);
 
   async function cerrar() {
     await browser.close();
