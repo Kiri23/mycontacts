@@ -3,9 +3,14 @@ import puppeteer from 'puppeteer-core';
 export const BASE = process.env.E2E_BASE || 'http://vps2.tailc0560d.ts.net:4200';
 
 export async function abrirNavegador() {
+  const args = ['--no-sandbox'];
+  if (process.env.E2E_HOST_RULES) {
+    args.push(`--host-resolver-rules=${process.env.E2E_HOST_RULES}`);
+  }
+
   const browser = await puppeteer.launch({
     executablePath: process.env.CHROME_BIN,
-    args: ['--no-sandbox'],
+    args,
   });
   const page = await browser.newPage();
 

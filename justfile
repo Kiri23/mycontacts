@@ -109,7 +109,7 @@ validate FILE:
 # uso: just e2e | just e2e https://mycontacts.kiri231.com
 e2e BASE="http://vps2.tailc0560d.ts.net:4200":
     docker build -q -t mycontacts-e2e e2e > /dev/null
-    docker run --rm --network host -v "$PWD/e2e":/app/e2e -e E2E_BASE={{BASE}} mycontacts-e2e node --test --test-concurrency=1 --test-reporter=spec
+    docker run --rm --network host -v "$PWD/e2e":/app/e2e -e E2E_BASE={{BASE}} -e E2E_HOST_RULES mycontacts-e2e node --test --test-concurrency=1 --test-reporter=spec
 
 # --- migraciones de EF Core ---
 

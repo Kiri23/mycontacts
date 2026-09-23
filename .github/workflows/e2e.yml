@@ -1,0 +1,26 @@
+name: E2E
+
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: extractions/setup-just@v2
+
+      - name: Run the e2e suites against production, straight to the origin
+        env:
+          E2E_HOST_RULES: MAP mycontacts.kiri231.com ${{ vars.VPS_PUBLIC_IP }}
+        run: just e2e https://mycontacts.kiri231.com
