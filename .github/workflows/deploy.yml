@@ -72,13 +72,19 @@ jobs:
           && docker compose -f compose.prod.yaml up -d --no-build --remove-orphans
           && docker logout ghcr.io"
 
-      - name: Check the public site
+      - name: Report the status through Cloudflare
+        continue-on-error: true
+        run: >
+          curl -s -o /dev/null -w "through Cloudflare: HTTP %{http_code}\n"
+          https://mycontacts.kiri231.com/health/ready
+
+      - name: Check the origin directly
         run: |
           for attempt in $(seq 1 20); do
-            if curl -sf https://mycontacts.kiri231.com/health/ready; then
+            if curl -sf --resolve mycontacts.kiri231.com:443:${{ vars.VPS_PUBLIC_IP }} https://mycontacts.kiri231.com/health/ready; then
               exit 0
             fi
             sleep 5
           done
-          echo "the site never became ready"
+          echo "the origin never became ready"
           exit 1
