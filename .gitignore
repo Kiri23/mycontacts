@@ -12,3 +12,6 @@ obj/
 node_modules/
 dist/
 .angular/
+
+# capturas de los tests e2e
+e2e/output/

@@ -16,6 +16,7 @@ import {
   rutaActual,
   esperarRuta,
   esperarElemento,
+  capturar,
 } from './test-support/pagina.mjs';
 
 async function entrarComo(page, nombre) {
@@ -48,18 +49,20 @@ describe('Login + sesión', () => {
     assert.equal(await existe(page, 'app-main-screen'), false);
   });
 
-  it('un username de solo espacios muestra "Username is Required!" y no entra', async () => {
+  it('un username de solo espacios muestra "Username is Required!" y no entra', async (t) => {
     await irA(page, `${BASE}/login`);
     await escribir(page, porRol('textbox', 'USER NAME'), '   ');
     await hacerClic(page, porRol('button', 'ENTER'));
     await esperarElemento(page, porTexto('Username is Required!'));
     assert.equal(rutaActual(page), '/login');
+    await capturar(page, t);
   });
 
-  it('un username con espacios entra a /contacts y se ve recortado arriba a la derecha', async () => {
+  it('un username con espacios entra a /contacts y se ve recortado arriba a la derecha', async (t) => {
     await entrarComo(page, '  christian  ');
     await esperarElemento(page, porTest('current-user'));
     assert.equal(await textoDe(page, porTest('current-user')), 'christian');
+    await capturar(page, t);
   });
 
   it('Recargar en /contacts mantiene la sesión y el nombre', async () => {

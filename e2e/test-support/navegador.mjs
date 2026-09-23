@@ -14,6 +14,7 @@ export async function abrirNavegador() {
   });
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
+  await page.setViewport({ width: 1280, height: 800 });
 
   async function cerrar() {
     await browser.close();

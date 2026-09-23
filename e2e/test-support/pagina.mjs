@@ -1,3 +1,10 @@
+import { mkdir } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CARPETA_E2E = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CORRIDA = process.env.E2E_RUN_ID || new Date().toISOString().replace(/[:.]/g, '-');
+
 export function porTest(nombre) {
   return `[data-test="${nombre}"]`;
 }
@@ -79,4 +86,25 @@ export function rutaActual(page) {
 
 export async function esperarRuta(page, ruta) {
   await page.waitForFunction((esperada) => location.pathname === esperada, { timeout: 8000 }, ruta);
+}
+
+function aNombreDeArchivo(texto) {
+  const sinAcentos = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const conGuiones = sinAcentos.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const sinGuionesEnLosBordes = conGuiones.replace(/^-+|-+$/g, '');
+  return sinGuionesEnLosBordes;
+}
+
+export async function capturar(page, test, etiqueta) {
+  let nombre = aNombreDeArchivo(test.fullName);
+  if (etiqueta) {
+    nombre = `${nombre}--${aNombreDeArchivo(etiqueta)}`;
+  }
+
+  const carpeta = join(CARPETA_E2E, 'output', CORRIDA);
+  await mkdir(carpeta, { recursive: true });
+
+  const destino = join(carpeta, `${nombre}.png`);
+  await page.screenshot({ path: destino });
+  return destino;
 }
