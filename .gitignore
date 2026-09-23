@@ -1,9 +1,8 @@
 # credenciales
 .env
 
-# notas personales de infra — no parte del entregable
-NOTES.local.md
-DECISIONS.md
+# notas, decisiones y el design doc (confidencial) — no parte del entregable
+local/
 
 # .NET
 bin/
