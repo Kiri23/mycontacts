@@ -1,0 +1,37 @@
+name: mycontacts-dev
+
+services:
+  backend:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    image: mycontacts-backend:dev
+    container_name: mycontacts-dev-backend
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Server=100.93.155.2,1433;Database=myContacts;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+    volumes:
+      # El código vive en el host y se monta vivo. Editás en VS Code y
+      # dotnet watch recompila dentro del contenedor.
+      - ./api:/src
+      # Volúmenes anónimos: el build del contenedor no pisa el del host ni
+      # al revés. Sin esto, obj/ y bin/ se corrompen entre ambos.
+      - /src/bin
+      - /src/obj
+
+  web:
+    build:
+      context: ./web/myContact
+      dockerfile: Dockerfile.dev
+    image: mycontacts-web:dev
+    container_name: mycontacts-dev-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:4200:4200"
+      - "100.93.155.2:4200:4200"
+    volumes:
+      - ./web/myContact:/app
+      - /app/node_modules

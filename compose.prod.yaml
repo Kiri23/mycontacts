@@ -1,0 +1,47 @@
+name: mycontacts
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mycontacts-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      # Atado a la IP de Tailscale: accesible con TablePlus desde la red
+      # privada, cerrado desde internet. La API no usa este puerto — le habla
+      # a la base por la red interna de Docker.
+      - "100.93.155.2:1433:1433"
+    volumes:
+      - mycontacts-data:/var/opt/mssql
+
+  caddy:
+    image: caddy:2
+    container_name: mycontacts-caddy
+    restart: unless-stopped
+    ports:
+      - "2.24.108.234:80:80"
+      - "2.24.108.234:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mycontacts-backend:prod
+    container_name: mycontacts-backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=db,1433;Database=myContacts;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+
+volumes:
+  mycontacts-data:
+  caddy-data:
+  caddy-config:

@@ -39,26 +39,38 @@ count:
     @just q "USE myContacts; SELECT COUNT(*) AS Contactos FROM Contacts"
 
 # --- contenedores ---
+#
+# Todas piden el modo: dev o prod. Son dos proyectos de Compose que corren a
+# la vez — prod (mycontacts) en el dominio publico, dev (mycontacts-dev) en
+# Tailscale. No hay compose por defecto: cada comando dice a cual le habla.
 
-# Levanta los servicios
-up:
-    docker compose up -d
+# Levanta un modo y borra los servicios que ese modo no tiene
+# uso: just up dev | just up prod
+up MODE:
+    docker compose -f compose.{{MODE}}.yaml up -d --build --remove-orphans
 
-# Los baja (los datos sobreviven, están en el volumen)
-down:
-    docker compose down
+# Los baja (los datos sobreviven, estan en el volumen)
+down MODE:
+    docker compose -f compose.{{MODE}}.yaml down
 
 # Estado
-ps:
-    docker compose ps
+ps MODE:
+    docker compose -f compose.{{MODE}}.yaml ps
 
-# Logs en vivo
-logs:
-    docker compose logs -f
+# Logs en vivo — de todo, o de un servicio
+# uso: just logs dev | just logs dev web
+logs MODE *SERVICE:
+    docker compose -f compose.{{MODE}}.yaml logs -f {{SERVICE}}
 
-# Reinicia la base
-restart:
-    docker compose restart db
+# Reinicia un servicio — necesario tras editar angular.json o proxy.conf.json
+# uso: just restart dev web
+restart MODE SERVICE:
+    docker compose -f compose.{{MODE}}.yaml restart {{SERVICE}}
+
+# Cualquier otro comando de compose
+# uso: just dc dev exec backend bash
+dc MODE *ARGS:
+    docker compose -f compose.{{MODE}}.yaml {{ARGS}}
 
 # --- contratos externos ---
 
