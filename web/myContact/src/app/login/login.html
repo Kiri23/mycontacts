@@ -1,16 +1,28 @@
 <main class="login">
-  <h1>myContacts v1.0</h1>
-  <form (submit)="enter($event)">
-    <label for="username">USER NAME</label>
-    <input
-      id="username"
-      autocomplete="off"
-      [value]="username()"
-      (input)="updateUsername($event)"
-    />
-    @if (error()) {
-      <p class="error">{{ error() }}</p>
-    }
-    <button type="submit">ENTER</button>
-  </form>
+  <section class="card">
+    <svg class="arcs" viewBox="0 0 280 360" aria-hidden="true">
+      <path d="M 250 40 C 300 230, 190 345, 0 352" />
+      <path d="M 196 118 C 222 235, 150 310, 40 318" />
+      <path d="M 150 205 C 160 262, 118 292, 70 296" />
+      <circle class="dot-blue" cx="250" cy="40" r="10" />
+      <circle class="dot-green" cx="196" cy="118" r="8" />
+      <circle class="dot-gray" cx="70" cy="296" r="8" />
+    </svg>
+
+    <h1>myContacts v1.0</h1>
+
+    <form (submit)="enter($event)">
+      <label for="username">USER NAME</label>
+      <input
+        id="username"
+        autocomplete="off"
+        [value]="username()"
+        (input)="updateUsername($event)"
+      />
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      <button type="submit">ENTER</button>
+    </form>
+  </section>
 </main>

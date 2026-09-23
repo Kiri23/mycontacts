@@ -1,7 +1,7 @@
-<header>
-  <h1>myContacts v1.0</h1>
+<header class="topbar">
+  <h1>myContacts <span class="separator">|</span> Lookup</h1>
   <div class="user">
-    <span data-test="current-user">{{ session.username() }}</span>
+    <span>Welcome <span data-test="current-user">{{ session.username() }}</span></span>
     <button type="button" (click)="exit()">EXIT</button>
   </div>
 </header>
