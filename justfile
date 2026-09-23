@@ -1,14 +1,16 @@
 # myContacts — command runner
 #
 # `just` sin argumentos lista las recetas disponibles.
-# Las variables de la base salen de .env (que no se commitea).
+# Las variables de la base salen de .env (que no se commitea). DB_NAME dice a cual
+# base apuntan migrate y count: myContacts_dev en este checkout. Para prod:
+# DB_NAME=myContacts just migrate
 
 set dotenv-load := true
 
 DB_CONTAINER := "mycontacts-db"
 SQLCMD := "/opt/mssql-tools18/bin/sqlcmd"
 DB_HOST := "100.93.155.2,1433"
-EF_CONN := "Server=" + DB_HOST + ";Database=myContacts;User Id=sa;TrustServerCertificate=True"
+EF_CONN := "Server=" + DB_HOST + ";User Id=sa;TrustServerCertificate=True"
 
 # Lista las recetas
 default:
@@ -36,7 +38,7 @@ dbs:
 
 # Cuenta los contactos — el oracle del IMPORT vive acá (seed=10, post-import=13)
 count:
-    @just q "USE myContacts; SELECT COUNT(*) AS Contactos FROM Contacts"
+    @just q "USE $DB_NAME; SELECT COUNT(*) AS Contactos FROM Contacts"
 
 # --- contenedores ---
 #
@@ -116,12 +118,12 @@ e2e BASE="http://vps2.tailc0560d.ts.net:4200":
 # Crea una migracion nueva
 # uso: just migration InitialCreate
 migration NAME:
-    cd api && ConnectionStrings__Default="{{EF_CONN}};Password=$MSSQL_SA_PASSWORD" dotnet ef migrations add {{NAME}}
+    cd api && ConnectionStrings__Default="{{EF_CONN}};Database=$DB_NAME;Password=$MSSQL_SA_PASSWORD" dotnet ef migrations add {{NAME}}
 
 # Aplica las migraciones pendientes a la base
 migrate:
-    cd api && ConnectionStrings__Default="{{EF_CONN}};Password=$MSSQL_SA_PASSWORD" dotnet ef database update
+    cd api && ConnectionStrings__Default="{{EF_CONN}};Database=$DB_NAME;Password=$MSSQL_SA_PASSWORD" dotnet ef database update
 
 # Lista las migraciones y cuales estan aplicadas
 migrations:
-    cd api && ConnectionStrings__Default="{{EF_CONN}};Password=$MSSQL_SA_PASSWORD" dotnet ef migrations list
+    cd api && ConnectionStrings__Default="{{EF_CONN}};Database=$DB_NAME;Password=$MSSQL_SA_PASSWORD" dotnet ef migrations list
