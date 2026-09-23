@@ -1,1 +1,7 @@
-<h1>MAIN</h1>
+<header>
+  <h1>myContacts v1.0</h1>
+  <div class="user">
+    <span data-test="current-user">{{ session.username() }}</span>
+    <button type="button" (click)="exit()">EXIT</button>
+  </div>
+</header>

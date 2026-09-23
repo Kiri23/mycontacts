@@ -1,1 +1,16 @@
-<h1>LOGIN</h1>
+<main class="login">
+  <h1>myContacts v1.0</h1>
+  <form (submit)="enter($event)">
+    <label for="username">USER NAME</label>
+    <input
+      id="username"
+      autocomplete="off"
+      [value]="username()"
+      (input)="updateUsername($event)"
+    />
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+    <button type="submit">ENTER</button>
+  </form>
+</main>
