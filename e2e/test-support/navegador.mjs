@@ -1,19 +1,17 @@
-import { abrirChrome, esperarDebugger, conectar } from './cdp.mjs';
+import puppeteer from 'puppeteer-core';
 
 export const BASE = process.env.E2E_BASE || 'http://vps2.tailc0560d.ts.net:4200';
 
 export async function abrirNavegador() {
-  const chrome = abrirChrome();
-  const cdp = conectar(await esperarDebugger(chrome.puerto));
-  await cdp.listo;
-  await cdp.enviar('Page.enable');
-  await cdp.enviar('Runtime.enable');
-  await cdp.enviar('Network.enable');
+  const browser = await puppeteer.launch({
+    executablePath: process.env.CHROME_BIN,
+    args: ['--no-sandbox'],
+  });
+  const page = await browser.newPage();
 
-  function cerrar() {
-    cdp.cerrar();
-    chrome.kill();
+  async function cerrar() {
+    await browser.close();
   }
 
-  return { cdp, cerrar };
+  return { page, cerrar };
 }

@@ -1,68 +1,65 @@
-import { evaluateValue } from './runtime.mjs';
-
 export function porTest(nombre) {
   return `[data-test="${nombre}"]`;
 }
 
-export async function esperarQue(cdp, expresion, limiteMs = 8000) {
-  const corte = Date.now() + limiteMs;
-  while (Date.now() < corte) {
-    if (await evaluateValue(cdp, expresion)) {
-      return;
-    }
-    await new Promise((sigue) => setTimeout(sigue, 150));
-  }
-  throw new Error(`nunca se cumplio: ${expresion}`);
+export async function esperarQue(page, expresion, limiteMs = 8000) {
+  await page.waitForFunction(expresion, { timeout: limiteMs });
 }
 
-async function esperarPantalla(cdp) {
-  await esperarQue(cdp, `
+async function esperarPantalla(page) {
+  await esperarQue(page, `
     document.readyState === "complete"
     && document.querySelector("app-root router-outlet + *") !== null
   `);
 }
 
-export async function irA(cdp, url) {
-  await cdp.enviar('Page.navigate', { url });
-  await esperarPantalla(cdp);
+export async function irA(page, url) {
+  await page.goto(url);
+  await esperarPantalla(page);
 }
 
-export async function recargar(cdp) {
-  await cdp.enviar('Page.reload');
-  await esperarPantalla(cdp);
+export async function recargar(page) {
+  await page.reload();
+  await esperarPantalla(page);
 }
 
-export async function irAtras(cdp) {
-  await evaluateValue(cdp, 'history.back()');
+export async function irAtras(page) {
+  await page.evaluate(() => history.back());
 }
 
-export async function empezarSinSesion(cdp) {
-  await cdp.enviar('Network.clearBrowserCookies');
+export async function empezarSinSesion(page) {
+  const cdp = await page.createCDPSession();
+  await cdp.send('Network.clearBrowserCookies');
+  await cdp.detach();
 }
 
-export async function escribir(cdp, selector, texto) {
-  await esperarQue(cdp, `document.querySelector(${JSON.stringify(selector)}) !== null`);
-  await evaluateValue(cdp, `document.querySelector(${JSON.stringify(selector)}).focus()`);
-  await cdp.enviar('Input.insertText', { text: texto });
+export async function escribir(page, selector, texto) {
+  await page.waitForSelector(selector);
+  await page.type(selector, texto);
 }
 
-export async function hacerClic(cdp, selector) {
-  await esperarQue(cdp, `document.querySelector(${JSON.stringify(selector)}) !== null`);
-  await evaluateValue(cdp, `document.querySelector(${JSON.stringify(selector)}).click()`);
+export async function hacerClic(page, selector) {
+  await page.waitForSelector(selector);
+  await page.click(selector);
 }
 
-export async function existe(cdp, selector) {
-  return evaluateValue(cdp, `document.querySelector(${JSON.stringify(selector)}) !== null`);
+export async function existe(page, selector) {
+  const elemento = await page.$(selector);
+  return elemento !== null;
 }
 
-export async function textoDe(cdp, selector) {
-  return evaluateValue(cdp, `document.querySelector(${JSON.stringify(selector)})?.textContent.trim() ?? null`);
+export async function textoDe(page, selector) {
+  const elemento = await page.$(selector);
+  if (elemento === null) {
+    return null;
+  }
+  return elemento.evaluate((nodo) => nodo.textContent.trim());
 }
 
-export async function rutaActual(cdp) {
-  return evaluateValue(cdp, 'location.pathname');
+export function rutaActual(page) {
+  return new URL(page.url()).pathname;
 }
 
-export async function esperarRuta(cdp, ruta) {
-  await esperarQue(cdp, `location.pathname === ${JSON.stringify(ruta)}`);
+export async function esperarRuta(page, ruta) {
+  await page.waitForFunction((esperada) => location.pathname === esperada, { timeout: 8000 }, ruta);
 }

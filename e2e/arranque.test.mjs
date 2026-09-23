@@ -10,13 +10,13 @@ describe('La app arranca', () => {
     navegador = await abrirNavegador();
   });
 
-  after(() => {
-    navegador.cerrar();
+  after(async () => {
+    await navegador.cerrar();
   });
 
   it('/login pinta la pantalla de login', async () => {
-    await irA(navegador.cdp, `${BASE}/login`);
-    assert.equal(await rutaActual(navegador.cdp), '/login');
-    assert.equal(await existe(navegador.cdp, 'app-login'), true);
+    await irA(navegador.page, `${BASE}/login`);
+    assert.equal(rutaActual(navegador.page), '/login');
+    assert.equal(await existe(navegador.page, 'app-login'), true);
   });
 });
