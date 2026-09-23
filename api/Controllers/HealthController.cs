@@ -1,9 +1,11 @@
 using Api.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("health")]
 public class HealthController : ControllerBase
 {
