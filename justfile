@@ -44,10 +44,26 @@ count:
 # la vez — prod (mycontacts) en el dominio publico, dev (mycontacts-dev) en
 # Tailscale. No hay compose por defecto: cada comando dice a cual le habla.
 
-# Levanta un modo y borra los servicios que ese modo no tiene
-# uso: just up dev | just up prod
+# Levanta dev. Prod no se levanta a mano: cambia solo por push (just deploy)
+# uso: just up dev
 up MODE:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "{{MODE}}" = "prod" ]; then
+        echo "prod cambia solo por push: usa just deploy (despliega lo que esta en master)"
+        exit 1
+    fi
     docker compose -f compose.{{MODE}}.yaml up -d --build --remove-orphans
+
+# Dispara el deploy de prod en GitHub Actions y lo sigue en vivo
+# Despliega master tal como esta en GitHub, no tus cambios sin pushear
+deploy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    gh workflow run deploy.yml --ref master
+    sleep 5
+    run_id=$(gh run list --workflow deploy.yml --limit 1 --json databaseId --jq ".[0].databaseId")
+    gh run watch "$run_id" --exit-status
 
 # Los baja (los datos sobreviven, estan en el volumen)
 down MODE:

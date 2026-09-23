@@ -32,7 +32,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mycontacts-backend:prod
+    image: ghcr.io/kiri23/mycontacts:${IMAGE_TAG:-latest}
     container_name: mycontacts-backend
     restart: unless-stopped
     depends_on:
