@@ -3,11 +3,12 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { unauthorizedInterceptor } from './core/session/unauthorized-interceptor';
+import { validationInterceptor } from './core/http/validation-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([unauthorizedInterceptor])),
+    provideHttpClient(withInterceptors([unauthorizedInterceptor, validationInterceptor])),
   ]
 };

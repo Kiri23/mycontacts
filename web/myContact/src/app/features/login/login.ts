@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Session } from '../../core/session/session';
+import { ValidationFailure } from '../../core/http/validation-failure';
 
 const USERNAME_MAX_LENGTH = 20;
 
@@ -40,9 +40,8 @@ export class Login {
       await this.session.login(trimmed);
       await this.router.navigate(['/contacts']);
     } catch (failure) {
-      const isValidationError = failure instanceof HttpErrorResponse && failure.status === 400;
-      if (isValidationError) {
-        this.error.set(failure.error.error);
+      if (failure instanceof ValidationFailure) {
+        this.error.set(failure.problems[0].message);
       } else {
         this.error.set('Could not log in. Please try again.');
       }

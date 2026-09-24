@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Api.Models;
+using Api.Dtos;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -11,23 +11,11 @@ namespace Api.Controllers;
 [Route("api")]
 public class AuthController : ControllerBase
 {
-    private const int UsernameMaxLength = 20;
-
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        string username = (request.Username ?? string.Empty).Trim();
-
-        if (username.Length == 0)
-        {
-            return BadRequest(new { error = "Username is Required!" });
-        }
-
-        if (username.Length > UsernameMaxLength)
-        {
-            return BadRequest(new { error = $"Username must be {UsernameMaxLength} characters or less." });
-        }
+        string username = request.Username!.Trim();
 
         var claims = new List<Claim> { new Claim(ClaimTypes.Name, username) };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
