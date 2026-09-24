@@ -51,6 +51,7 @@ public class AppDbContext : DbContext
                   .IsRequired();
 
             entity.HasIndex(c => c.Name)
+                  .IsUnique()
                   .HasDatabaseName("IX_Contacts_Name");
         });
     }

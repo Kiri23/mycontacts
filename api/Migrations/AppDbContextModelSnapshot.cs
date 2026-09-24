@@ -64,6 +64,7 @@ namespace api.Migrations
                     b.HasKey("ContactID");
 
                     b.HasIndex("Name")
+                        .IsUnique()
                         .HasDatabaseName("IX_Contacts_Name");
 
                     b.ToTable("Contacts", (string)null);
