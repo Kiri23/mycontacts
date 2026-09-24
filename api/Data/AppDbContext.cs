@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
 
             entity.Property(c => c.Name)
                   .HasColumnType("varchar(50)")
+                  .UseCollation("SQL_Latin1_General_CP1_CI_AS")
                   .IsRequired();
 
             entity.Property(c => c.Phone)
