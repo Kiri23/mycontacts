@@ -18,13 +18,7 @@ import {
   esperarElemento,
   capturar,
 } from './test-support/pagina.mjs';
-
-async function entrarComo(page, nombre) {
-  await irA(page, `${BASE}/login`);
-  await escribir(page, porRol('textbox', 'USER NAME'), nombre);
-  await hacerClic(page, porRol('button', 'ENTER'));
-  await esperarRuta(page, '/contacts');
-}
+import { entrarComo } from './test-support/sesion.mjs';
 
 describe('Login + sesión', () => {
   let navegador;
