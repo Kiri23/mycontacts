@@ -4,6 +4,7 @@ import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { FormField, form, maxLength, pattern, required, submit } from '@angular/forms/signals';
 import { ValidationFailure } from '../../../core/http/validation-failure';
 import { ContactsData } from '../contacts-data';
+import { PhoneInput } from './phone-input';
 import { ContactDetail } from '../contact-detail.model';
 import { ContactInput } from '../contact-input.model';
 
@@ -43,7 +44,7 @@ function toContactInput(detail: ContactDetail): ContactInput {
 
 @Component({
   selector: 'app-contact-form',
-  imports: [FormField, CdkDrag, CdkDragHandle],
+  imports: [FormField, CdkDrag, CdkDragHandle, PhoneInput],
   templateUrl: './contact-form.html',
   styleUrl: './contact-form.css',
 })
@@ -91,7 +92,11 @@ export class ContactForm {
         this.message.set({ kind: 'error', text: readErrorText(error) });
         return;
       }
-      this.message.set({ kind: 'success', text: 'Contact saved.' });
+      let successText = 'Contact successfully updated';
+      if (id === 'new') {
+        successText = 'Contact successfully added';
+      }
+      this.message.set({ kind: 'success', text: successText });
       this.closeAfterDelay();
     });
   }

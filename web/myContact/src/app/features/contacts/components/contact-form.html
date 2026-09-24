@@ -16,13 +16,13 @@
     }
 
     <label for="contact-phone">Phone*:</label>
-    <input id="contact-phone" [formField]="contactForm.phone" data-test="form-phone" />
+    <app-phone-input class="short" inputId="contact-phone" [formField]="contactForm.phone" data-test="form-phone" />
     @if (contactForm.phone().touched() && contactForm.phone().errors().length > 0) {
       <span class="error">{{ contactForm.phone().errors()[0].message }}</span>
     }
 
     <label for="contact-fax">Fax:</label>
-    <input id="contact-fax" [formField]="contactForm.fax" data-test="form-fax" />
+    <app-phone-input class="short" inputId="contact-fax" [formField]="contactForm.fax" data-test="form-fax" />
     @if (contactForm.fax().touched() && contactForm.fax().errors().length > 0) {
       <span class="error">{{ contactForm.fax().errors()[0].message }}</span>
     }
