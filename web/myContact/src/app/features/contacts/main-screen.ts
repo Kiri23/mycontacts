@@ -4,10 +4,11 @@ import { Session } from '../../core/session/session';
 import { ContactRow } from './contact-row.model';
 import { ContactsData } from './contacts-data';
 import { ContactList } from './components/contact-list';
+import { ContactForm } from './components/contact-form';
 
 @Component({
   selector: 'app-main-screen',
-  imports: [ContactList],
+  imports: [ContactList, ContactForm],
   templateUrl: './main-screen.html',
   styleUrl: './main-screen.css',
 })
@@ -17,6 +18,8 @@ export class MainScreen implements OnInit {
   private readonly contactsData = inject(ContactsData);
 
   protected readonly rows = signal<ContactRow[]>([]);
+  protected readonly formFor = signal<number | 'new' | null>(null);
+  protected readonly appliedFilter = signal('');
 
   async ngOnInit(): Promise<void> {
     await this.load('');
@@ -24,7 +27,21 @@ export class MainScreen implements OnInit {
 
   protected async search(event: Event, filter: string): Promise<void> {
     event.preventDefault();
+    this.appliedFilter.set(filter);
     await this.load(filter);
+  }
+
+  protected addNew(): void {
+    this.formFor.set('new');
+  }
+
+  protected edit(id: number): void {
+    this.formFor.set(id);
+  }
+
+  protected async onFormClosed(): Promise<void> {
+    this.formFor.set(null);
+    await this.load(this.appliedFilter());
   }
 
   protected async exit(): Promise<void> {

@@ -52,7 +52,20 @@
 }
 
 .results td.name {
-  padding-left: 20px;
+  padding-left: 0;
+}
+
+.view {
+  width: 20px;
+  padding: 0;
+  margin-right: 10px;
+  font: inherit;
+  font-size: 0.6rem;
+  color: #1a9bf0;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .empty {

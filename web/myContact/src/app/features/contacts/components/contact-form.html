@@ -1,0 +1,44 @@
+<section class="contact-form" cdkDrag cdkDragBoundary="body" data-test="contact-form">
+  <header class="title-bar" cdkDragHandle>
+    <h2>CONTACT</h2>
+    <nav>
+      <button type="button" (click)="save()" [disabled]="isSaved()" data-test="save">SAVE</button>
+      |
+      <button type="button" (click)="cancel()" data-test="cancel">CANCEL</button>
+    </nav>
+  </header>
+
+  <div class="fields">
+    <label for="contact-name">Name*:</label>
+    <input id="contact-name" [formField]="contactForm.name" data-test="form-name" />
+    @if (contactForm.name().touched() && contactForm.name().errors().length > 0) {
+      <span class="error">{{ contactForm.name().errors()[0].message }}</span>
+    }
+
+    <label for="contact-phone">Phone*:</label>
+    <input id="contact-phone" [formField]="contactForm.phone" data-test="form-phone" />
+    @if (contactForm.phone().touched() && contactForm.phone().errors().length > 0) {
+      <span class="error">{{ contactForm.phone().errors()[0].message }}</span>
+    }
+
+    <label for="contact-fax">Fax:</label>
+    <input id="contact-fax" [formField]="contactForm.fax" data-test="form-fax" />
+    @if (contactForm.fax().touched() && contactForm.fax().errors().length > 0) {
+      <span class="error">{{ contactForm.fax().errors()[0].message }}</span>
+    }
+
+    <label for="contact-email">Email:</label>
+    <input id="contact-email" [formField]="contactForm.email" data-test="form-email" />
+    @if (contactForm.email().touched() && contactForm.email().errors().length > 0) {
+      <span class="error">{{ contactForm.email().errors()[0].message }}</span>
+    }
+
+    <label for="contact-notes">Notes:</label>
+    <textarea id="contact-notes" [formField]="contactForm.notes" data-test="form-notes"></textarea>
+  </div>
+
+  @let current = message();
+  @if (current !== null) {
+    <p class="message" [class]="current.kind" data-test="form-message">{{ current.text }}</p>
+  }
+</section>

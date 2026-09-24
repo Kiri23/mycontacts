@@ -17,7 +17,10 @@
   <tbody>
     @for (row of visibleRows(); track row.contactID) {
       <tr data-test="contact-row">
-        <td class="name" data-test="contact-name">{{ row.name }}</td>
+        <td class="name">
+          <button type="button" class="view" (click)="view.emit(row.contactID)" data-test="view">view</button>
+          <span data-test="contact-name">{{ row.name }}</span>
+        </td>
         <td>{{ row.phone | phoneMask }}</td>
         <td>{{ row.fax | phoneMask }}</td>
         <td>{{ row.email }}</td>

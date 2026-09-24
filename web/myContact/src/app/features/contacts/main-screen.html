@@ -14,9 +14,14 @@
     <nav class="actions">
       <button type="button" class="link" data-test="export">EXPORT</button>
       <button type="button" class="link" data-test="import">IMPORT</button>
-      <button type="button" class="link" data-test="add-new">+ ADD NEW</button>
+      <button type="button" class="link" data-test="add-new" (click)="addNew()">+ ADD NEW</button>
     </nav>
   </form>
 
-  <app-contact-list [rows]="rows()" />
+  <app-contact-list [rows]="rows()" (view)="edit($event)" />
+
+  @let target = formFor();
+  @if (target !== null) {
+    <app-contact-form [contactId]="target" (closed)="onFormClosed()" />
+  }
 </main>

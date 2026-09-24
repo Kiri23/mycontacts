@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { ContactRow } from '../contact-row.model';
 import { PhoneMask } from '../phone-mask';
 import { UsDateTime } from '../us-date-time';
@@ -11,6 +11,7 @@ import { UsDateTime } from '../us-date-time';
 })
 export class ContactList {
   readonly rows = input.required<ContactRow[]>();
+  readonly view = output<number>();
 
   protected readonly ascending = signal(true);
 
