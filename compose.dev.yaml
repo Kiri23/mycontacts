@@ -5,6 +5,7 @@ services:
     image: mcr.microsoft.com/dotnet/sdk:10.0
     container_name: mycontacts-dev-backend
     restart: unless-stopped
+    mem_limit: 1536m
     working_dir: /src
     command: ["dotnet", "watch", "run", "--no-launch-profile"]
     environment:
@@ -27,6 +28,7 @@ services:
     image: node:22
     container_name: mycontacts-dev-web
     restart: unless-stopped
+    mem_limit: 1536m
     working_dir: /app
     command: ["sh", "-c", "npm install && exec npx ng serve --host 0.0.0.0"]
     depends_on:

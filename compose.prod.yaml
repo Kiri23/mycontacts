@@ -8,6 +8,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_MEMORY_LIMIT_MB: "2048"
     ports:
       # Atado a la IP de Tailscale: accesible con TablePlus desde la red
       # privada, cerrado desde internet. La API no usa este puerto — le habla
@@ -35,6 +36,7 @@ services:
     image: ghcr.io/kiri23/mycontacts:${IMAGE_TAG:-latest}
     container_name: mycontacts-backend
     restart: unless-stopped
+    mem_limit: 512m
     depends_on:
       - db
     environment:
