@@ -108,3 +108,25 @@ export async function capturar(page, test, etiqueta) {
   await page.screenshot({ path: destino });
   return destino;
 }
+
+export async function pedirALaApi(page, metodo, ruta, cuerpo = null) {
+  return page.evaluate(async (metodo, ruta, cuerpo) => {
+    const opciones = { method: metodo, headers: {} };
+    if (cuerpo !== null) {
+      opciones.headers['Content-Type'] = 'application/json';
+      opciones.body = JSON.stringify(cuerpo);
+    }
+
+    const respuesta = await fetch(ruta, opciones);
+    const texto = await respuesta.text();
+
+    let json = null;
+    try {
+      json = JSON.parse(texto);
+    } catch {
+      json = null;
+    }
+
+    return { status: respuesta.status, json };
+  }, metodo, ruta, cuerpo);
+}
