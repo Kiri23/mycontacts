@@ -1,7 +1,7 @@
 import { Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
-import { FormField, form, maxLength, pattern, required, submit } from '@angular/forms/signals';
+import { FormField, disabled, form, maxLength, pattern, required, submit } from '@angular/forms/signals';
 import { ValidationFailure } from '../../../core/http/validation-failure';
 import { ContactsData } from '../contacts-data';
 import { PhoneInput } from './phone-input';
@@ -59,6 +59,8 @@ export class ContactForm {
   protected readonly message = signal<FormMessage | null>(null);
 
   protected readonly contactForm = form(this.model, (path) => {
+    disabled(path, { when: () => this.isSaved() });
+
     required(path.name, { message: 'Name is Required!' });
     maxLength(path.name, 50, { message: 'Name must be 50 characters or less.' });
 

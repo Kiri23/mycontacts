@@ -102,6 +102,8 @@ describe('Ventana CONTACT', { skip: SOLO_CONTRA_DEV }, () => {
 
     await esperarQue(page, `document.querySelector('[data-test="form-message"]')?.textContent.trim() === 'Contact successfully added'`);
     await capturar(page, t, 'mensaje');
+    assert.equal(await page.$eval(porTest('form-name'), (campo) => campo.disabled), true);
+    assert.equal(await page.$eval(TELEFONO, (campo) => campo.disabled), true);
 
     await esperarVentanaCerrada(page);
     await esperarFilas(page, 11);

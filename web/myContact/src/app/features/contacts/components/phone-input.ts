@@ -9,6 +9,7 @@ import { cursorAfterDigits, digitsOf, formatPhoneAsTyped } from '../format';
     type="tel"
     [id]="inputId()"
     [value]="rawValue()"
+    [disabled]="disabled()"
     (input)="onInput(box)"
     (blur)="touch.emit()"
   />`,
@@ -30,6 +31,7 @@ import { cursorAfterDigits, digitsOf, formatPhoneAsTyped } from '../format';
 export class PhoneInput implements FormValueControl<string> {
   readonly value = model.required<string>();
   readonly touch = output<void>();
+  readonly disabled = input(false);
   readonly inputId = input('');
 
   protected readonly rawValue = transformedValue(this.value, {
