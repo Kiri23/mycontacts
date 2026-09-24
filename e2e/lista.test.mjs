@@ -24,11 +24,40 @@ const SEED_DE_LA_A_A_LA_Z = [
   'Sunrise Family Pharmacy',
 ];
 
+const SOLO_CONTRA_DEV = !PUEDE_ESCRIBIR && 'Los datos exactos solo se conocen en dev, después del reset';
+
 async function esperarPrimeraFila(page, nombre) {
   await esperarQue(page, `document.querySelector('[data-test="contact-name"]')?.textContent.trim() === ${JSON.stringify(nombre)}`);
 }
 
-describe('Lista + búsqueda', () => {
+describe('Lista en cualquier entorno', () => {
+  let navegador;
+  let page;
+
+  before(async () => {
+    navegador = await abrirNavegador();
+    page = navegador.page;
+    await entrarComo(page, 'e2e');
+  });
+
+  after(async () => {
+    await navegador.cerrar();
+  });
+
+  it('la lista carga al menos una fila', async (t) => {
+    await irA(page, `${BASE}/contacts`);
+    try {
+      await esperarQue(page, `document.querySelectorAll('[data-test="contact-row"]').length > 0`);
+    } catch (error) {
+      const filasReales = await page.$$eval(porTest('contact-row'), (filas) => filas.length);
+      assert.ok(filasReales > 0, `se esperaba al menos una fila y hay ${filasReales}`);
+      throw error;
+    }
+    await capturar(page, t);
+  });
+});
+
+describe('Lista + búsqueda', { skip: SOLO_CONTRA_DEV }, () => {
   let navegador;
   let page;
 
