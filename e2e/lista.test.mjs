@@ -1,15 +1,15 @@
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrirNavegador, BASE } from './test-support/navegador.mjs';
+import { abrirNavegador, BASE, PUEDE_ESCRIBIR } from './test-support/navegador.mjs';
 import {
   porTest,
   irA,
-  escribir,
   hacerClic,
   esperarQue,
   capturar,
 } from './test-support/pagina.mjs';
 import { entrarComo } from './test-support/sesion.mjs';
+import { esperarFilas, nombresEnTabla, buscar, resetearBase } from './test-support/tabla.mjs';
 
 const SEED_DE_LA_A_A_LA_Z = [
   'ABC Medical Supplies',
@@ -24,23 +24,8 @@ const SEED_DE_LA_A_A_LA_Z = [
   'Sunrise Family Pharmacy',
 ];
 
-async function esperarFilas(page, cantidad) {
-  await esperarQue(page, `document.querySelectorAll('[data-test="contact-row"]').length === ${cantidad}`);
-}
-
-async function nombresEnTabla(page) {
-  return page.$$eval(porTest('contact-name'), (celdas) => {
-    return celdas.map((celda) => celda.textContent.trim());
-  });
-}
-
 async function esperarPrimeraFila(page, nombre) {
   await esperarQue(page, `document.querySelector('[data-test="contact-name"]')?.textContent.trim() === ${JSON.stringify(nombre)}`);
-}
-
-async function buscar(page, texto) {
-  await escribir(page, porTest('filter'), texto);
-  await hacerClic(page, porTest('search'));
 }
 
 describe('Lista + búsqueda', () => {
@@ -51,6 +36,9 @@ describe('Lista + búsqueda', () => {
     navegador = await abrirNavegador();
     page = navegador.page;
     await entrarComo(page, 'e2e');
+    if (PUEDE_ESCRIBIR) {
+      await resetearBase(page);
+    }
   });
 
   after(async () => {
