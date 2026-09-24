@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { Login } from './login/login';
-import { MainScreen } from './main-screen/main-screen';
-import { sessionGuard } from './session/session-guard';
+import { Login } from './features/login/login';
+import { MainScreen } from './features/contacts/main-screen';
+import { sessionGuard } from './core/session/session-guard';
 
 export const routes: Routes = [
   { path: 'login', component: Login },

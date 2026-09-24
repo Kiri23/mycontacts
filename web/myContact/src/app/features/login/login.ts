@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Session } from '../session/session';
+import { Session } from '../../core/session/session';
 
 const USERNAME_MAX_LENGTH = 20;
 

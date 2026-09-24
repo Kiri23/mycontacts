@@ -1,0 +1,22 @@
+<header class="topbar">
+  <h1>myContacts <span class="separator">|</span> Lookup</h1>
+  <div class="user">
+    <span>Welcome <span data-test="current-user">{{ session.username() }}</span></span>
+    <button type="button" (click)="exit()">EXIT</button>
+  </div>
+</header>
+
+<main class="content">
+  <form class="toolbar" (submit)="search($event, filterBox.value)">
+    <label for="filter">Filter:</label>
+    <input id="filter" #filterBox type="text" data-test="filter" />
+    <button type="submit" class="search" data-test="search">Search</button>
+    <nav class="actions">
+      <button type="button" class="link" data-test="export">EXPORT</button>
+      <button type="button" class="link" data-test="import">IMPORT</button>
+      <button type="button" class="link" data-test="add-new">+ ADD NEW</button>
+    </nav>
+  </form>
+
+  <app-contact-list [rows]="rows()" />
+</main>

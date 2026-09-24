@@ -1,0 +1,61 @@
+.results-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1c4f7c;
+}
+
+.results-title::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid #999999;
+}
+
+.results {
+  width: 100%;
+  border-spacing: 16px 0;
+  font-size: 0.8rem;
+}
+
+.results th {
+  padding: 4px 0;
+  font-weight: 600;
+  color: #777777;
+  text-align: center;
+  border-bottom: 1px solid #dddddd;
+}
+
+.results td {
+  padding: 2px 0;
+  text-align: center;
+}
+
+.results .name {
+  text-align: left;
+}
+
+.sort {
+  padding: 0 0 0 20px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.arrow {
+  margin-left: 6px;
+  font-size: 0.6rem;
+}
+
+.results td.name {
+  padding-left: 20px;
+}
+
+.empty {
+  padding-top: 12px;
+  color: #777777;
+}

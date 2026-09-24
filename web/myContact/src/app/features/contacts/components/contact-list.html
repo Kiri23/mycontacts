@@ -1,0 +1,32 @@
+<h2 class="results-title">Search Results</h2>
+
+<table class="results" data-test="results">
+  <thead>
+    <tr>
+      <th class="name">
+        <button type="button" class="sort" (click)="toggleOrder()" data-test="sort-name">
+          Name <span class="arrow">{{ ascending() ? '▲' : '▼' }}</span>
+        </button>
+      </th>
+      <th>Phone</th>
+      <th>Fax</th>
+      <th>eMail</th>
+      <th>Last Update</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of visibleRows(); track row.contactID) {
+      <tr data-test="contact-row">
+        <td class="name" data-test="contact-name">{{ row.name }}</td>
+        <td>{{ row.phone | phoneMask }}</td>
+        <td>{{ row.fax | phoneMask }}</td>
+        <td>{{ row.email }}</td>
+        <td>{{ row.lastUpdateDate | usDateTime }}</td>
+      </tr>
+    }@empty {
+      <tr>
+        <td colspan="5" class="empty" data-test="no-results">No contacts found.</td>
+      </tr>
+    }
+  </tbody>
+</table>

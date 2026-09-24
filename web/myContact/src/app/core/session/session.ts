@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Service, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
@@ -6,7 +6,7 @@ interface UsernameResponse {
   username: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Session {
   private readonly http = inject(HttpClient);
 
