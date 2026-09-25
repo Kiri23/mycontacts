@@ -1,4 +1,5 @@
-import { mkdir } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,6 +52,33 @@ export async function empezarSinSesion(page) {
   const cdp = await page.createCDPSession();
   await cdp.send('Network.clearBrowserCookies');
   await cdp.detach();
+}
+
+async function esperarArchivo(ruta, limiteMs = 8000) {
+  const inicio = Date.now();
+  while (Date.now() - inicio < limiteMs) {
+    try {
+      await access(ruta);
+      return;
+    } catch {
+      await new Promise((listo) => setTimeout(listo, 100));
+    }
+  }
+  throw new Error(`No se descargó ${ruta}`);
+}
+
+export async function descargarConClic(page, selector, nombreDeArchivo) {
+  const carpeta = await mkdtemp(join(tmpdir(), 'mycontacts-descarga-'));
+
+  const cdp = await page.browser().target().createCDPSession();
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: carpeta });
+
+  await hacerClic(page, selector);
+
+  const archivo = join(carpeta, nombreDeArchivo);
+  await esperarArchivo(archivo);
+  await cdp.detach();
+  return readFile(archivo, 'utf8');
 }
 
 export async function escribir(page, selector, texto) {
