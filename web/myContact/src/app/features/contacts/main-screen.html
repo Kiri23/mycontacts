@@ -42,7 +42,7 @@
       >
         ×
       </button>
-      <p>{{ result.imported }} imported, {{ result.failed.length }} skipped</p>
+      <p>{{ result.added }} added, {{ result.updated }} updated, {{ result.failed.length }} skipped</p>
       @if (result.failed.length > 0) {
         <ul>
           @for (failure of result.failed; track failure.row) {

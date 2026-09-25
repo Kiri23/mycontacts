@@ -2,7 +2,8 @@ namespace Api.Dtos;
 
 public class ImportResult
 {
-    public int Imported { get; set; }
+    public int Added { get; set; }
+    public int Updated { get; set; }
     public List<ImportFailure> Failed { get; set; } = new List<ImportFailure>();
 }
 

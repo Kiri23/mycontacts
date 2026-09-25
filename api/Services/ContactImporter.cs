@@ -55,10 +55,14 @@ public class ContactImporter
             {
                 contact = new Contact();
                 _db.Contacts.Add(contact);
+                result.Added++;
+            }
+            else
+            {
+                result.Updated++;
             }
 
             ContactWriter.Apply(input, contact, userName);
-            result.Imported++;
         }
 
         await _db.SaveChangesAsync();

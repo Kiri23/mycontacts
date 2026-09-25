@@ -5,6 +5,7 @@ export interface ImportFailure {
 }
 
 export interface ImportResult {
-  imported: number;
+  added: number;
+  updated: number;
   failed: ImportFailure[];
 }

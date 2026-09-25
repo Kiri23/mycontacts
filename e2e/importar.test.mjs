@@ -62,7 +62,7 @@ describe('IMPORT', { skip: SOLO_CONTRA_DEV }, () => {
   it('el CSV oficial deja 13 contactos y actualiza los que ya existían', async (t) => {
     await importar(page, CSV_OFICIAL);
 
-    await esperarResumen(page, '5 imported, 0 skipped');
+    await esperarResumen(page, '3 added, 2 updated, 0 skipped');
     await esperarFilas(page, 13);
     await capturar(page, t);
 
@@ -80,7 +80,7 @@ describe('IMPORT', { skip: SOLO_CONTRA_DEV }, () => {
 
   it('importar el mismo archivo otra vez no duplica y el resultado se vuelve a pintar', async () => {
     await importar(page, CSV_OFICIAL);
-    await esperarResumen(page, '5 imported, 0 skipped');
+    await esperarResumen(page, '3 added, 2 updated, 0 skipped');
 
     await page.evaluate(() => {
       window.resultadoSeBorro = false;
@@ -94,14 +94,14 @@ describe('IMPORT', { skip: SOLO_CONTRA_DEV }, () => {
 
     await importar(page, CSV_OFICIAL);
     await esperarQue(page, 'window.resultadoSeBorro === true');
-    await esperarResumen(page, '5 imported, 0 skipped');
+    await esperarResumen(page, '0 added, 5 updated, 0 skipped');
     await esperarFilas(page, 13);
   });
 
   it('las filas inválidas se saltan con su motivo y las válidas entran', async (t) => {
     await importar(page, CSV_CON_ERRORES);
 
-    await esperarResumen(page, '1 imported, 3 skipped');
+    await esperarResumen(page, '1 added, 0 updated, 3 skipped');
     await esperarFilas(page, 11);
     await capturar(page, t);
 
@@ -115,7 +115,7 @@ describe('IMPORT', { skip: SOLO_CONTRA_DEV }, () => {
 
   it('la × cierra el resultado', async () => {
     await importar(page, CSV_OFICIAL);
-    await esperarResumen(page, '5 imported, 0 skipped');
+    await esperarResumen(page, '3 added, 2 updated, 0 skipped');
 
     await hacerClic(page, porTest('import-dismiss'));
 
