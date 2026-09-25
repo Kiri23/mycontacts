@@ -89,3 +89,36 @@ h1 {
   border: 0;
   cursor: pointer;
 }
+
+.import-result {
+  position: relative;
+  margin: -12px 0 16px;
+  padding: 6px 28px 6px 8px;
+  font-size: 0.75rem;
+  color: #333333;
+  background: #eef6fd;
+  border-radius: 2px;
+}
+
+.import-result p {
+  margin: 0;
+}
+
+.import-result ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.dismiss {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  color: #777777;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

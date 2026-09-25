@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { ContactRow } from './contact-row.model';
 import { ContactDetail } from './contact-detail.model';
 import { ContactInput } from './contact-input.model';
+import { ImportResult } from './import-result.model';
 
 @Service()
 export class ContactsData {
@@ -24,5 +25,11 @@ export class ContactsData {
 
   async update(id: number, input: ContactInput): Promise<ContactDetail> {
     return firstValueFrom(this.http.put<ContactDetail>(`/api/contacts/${id}`, input));
+  }
+
+  async importCsv(file: File): Promise<ImportResult> {
+    const body = new FormData();
+    body.append('file', file);
+    return firstValueFrom(this.http.post<ImportResult>('/api/contacts/import', body));
   }
 }

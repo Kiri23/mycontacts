@@ -13,10 +13,41 @@
     <button type="submit" class="search" data-test="search">Search</button>
     <nav class="actions">
       <button type="button" class="link" data-test="export">EXPORT</button>
-      <button type="button" class="link" data-test="import">IMPORT</button>
+      <button type="button" class="link" data-test="import" (click)="fileInput.click()">IMPORT</button>
+      <input
+        #fileInput
+        type="file"
+        accept=".csv"
+        hidden
+        data-test="import-file"
+        (change)="importFile(fileInput)"
+      />
       <button type="button" class="link" data-test="add-new" (click)="addNew()">+ ADD NEW</button>
     </nav>
   </form>
+
+  @let result = importResult();
+  @if (result !== null) {
+    <div class="import-result" data-test="import-result">
+      <button
+        type="button"
+        class="dismiss"
+        aria-label="Close import result"
+        data-test="import-dismiss"
+        (click)="dismissImportResult()"
+      >
+        ×
+      </button>
+      <p>{{ result.imported }} imported, {{ result.failed.length }} skipped</p>
+      @if (result.failed.length > 0) {
+        <ul>
+          @for (failure of result.failed; track failure.row) {
+            <li>Row {{ failure.row }} ({{ failure.name }}): {{ failure.reasons.join(' ') }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
 
   <app-contact-list [rows]="rows()" (view)="edit($event)" />
 

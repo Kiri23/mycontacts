@@ -1,7 +1,8 @@
 using Api.Data;
 using Api.Dtos;
 using Api.Models;
-using Api.Time;
+using Api.Services;
+using CsvHelper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +14,12 @@ namespace Api.Controllers;
 public class ContactsController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly ContactImporter _importer;
 
-    public ContactsController(AppDbContext db)
+    public ContactsController(AppDbContext db, ContactImporter importer)
     {
         _db = db;
+        _importer = importer;
     }
 
     [HttpGet("contacts")]
@@ -64,7 +67,7 @@ public class ContactsController : ControllerBase
     public async Task<ActionResult<ContactDetail>> Create(ContactInput input)
     {
         Contact contact = new Contact();
-        ApplyInput(input, contact);
+        ContactWriter.Apply(input, contact, User.Identity!.Name!);
 
         _db.Contacts.Add(contact);
 
@@ -92,7 +95,7 @@ public class ContactsController : ControllerBase
             return NotFound();
         }
 
-        ApplyInput(input, contact);
+        ContactWriter.Apply(input, contact, User.Identity!.Name!);
 
         try
         {
@@ -108,15 +111,19 @@ public class ContactsController : ControllerBase
         return updated!;
     }
 
-    private void ApplyInput(ContactInput input, Contact contact)
+    [HttpPost("contacts/import")]
+    public async Task<ActionResult<ImportResult>> Import(IFormFile file)
     {
-        contact.Name = input.Name!.Trim();
-        contact.Phone = input.Phone!;
-        contact.Fax = EmptyToNull(input.Fax);
-        contact.Email = EmptyToNull(input.Email);
-        contact.Notes = string.IsNullOrEmpty(input.Notes) ? null : input.Notes;
-        contact.LastUpdateDate = PuertoRicoClock.Now();
-        contact.LastUpdateUserName = User.Identity!.Name!;
+        using Stream csv = file.OpenReadStream();
+
+        try
+        {
+            return await _importer.ImportAsync(csv, User.Identity!.Name!);
+        }
+        catch (CsvHelperException)
+        {
+            return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "The file is not a valid CSV.");
+        }
     }
 
     private async Task<ContactDetail?> FindDetail(int id)
@@ -135,22 +142,6 @@ public class ContactsController : ControllerBase
                 LastUpdateUserName = c.LastUpdateUserName
             })
             .FirstOrDefaultAsync();
-    }
-
-    private static string? EmptyToNull(string? value)
-    {
-        if (value == null)
-        {
-            return null;
-        }
-
-        string trimmed = value.Trim();
-        if (trimmed.Length == 0)
-        {
-            return null;
-        }
-
-        return trimmed;
     }
 
     private static bool IsDuplicateName(DbUpdateException failure)
