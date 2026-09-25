@@ -40,6 +40,17 @@ dbs:
 count:
     @just q "USE $DB_NAME; SELECT COUNT(*) AS Contactos FROM Contacts"
 
+# Deja la base en los 10 contactos del seed, pasando por el login (el reset exige sesion)
+# uso: just reset | just reset http://vps2.tailc0560d.ts.net:4200
+reset BASE="https://mycontacts.kiri231.com":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    jar=$(mktemp)
+    trap 'rm -f "$jar"' EXIT
+    curl -sf -c "$jar" -o /dev/null -H "Content-Type: application/json" -d '{"username":"just"}' {{BASE}}/api/login
+    result=$(curl -sf -b "$jar" -X POST {{BASE}}/api/reset)
+    echo "reset {{BASE}} -> $result"
+
 # --- contenedores ---
 #
 # Todas piden el modo: dev o prod. Son dos proyectos de Compose que corren a
