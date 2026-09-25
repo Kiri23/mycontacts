@@ -12,7 +12,7 @@
     <input id="filter" #filterBox type="text" data-test="filter" />
     <button type="submit" class="search" data-test="search">Search</button>
     <nav class="actions">
-      <button type="button" class="link" data-test="export">EXPORT</button>
+      <a class="link" href="/api/contacts/export" download data-test="export" (click)="exportStarted()">EXPORT</a>
       <button type="button" class="link" data-test="import" (click)="fileInput.click()">IMPORT</button>
       <input
         #fileInput
@@ -25,6 +25,10 @@
       <button type="button" class="link" data-test="add-new" (click)="addNew()">+ ADD NEW</button>
     </nav>
   </form>
+
+  @if (exportNotice()) {
+    <p class="export-notice" data-test="export-notice">Downloading contacts.xml…</p>
+  }
 
   @let result = importResult();
   @if (result !== null) {

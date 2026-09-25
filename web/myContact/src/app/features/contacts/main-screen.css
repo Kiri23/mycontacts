@@ -90,6 +90,19 @@ h1 {
   cursor: pointer;
 }
 
+.link:active {
+  opacity: 0.6;
+}
+
+.export-notice {
+  margin: -12px 0 16px;
+  padding: 6px 8px;
+  font-size: 0.75rem;
+  color: #333333;
+  background: #eef6fd;
+  border-radius: 2px;
+}
+
 .import-result {
   position: relative;
   margin: -12px 0 16px;

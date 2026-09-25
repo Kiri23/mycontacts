@@ -22,6 +22,9 @@ export class MainScreen implements OnInit {
   protected readonly formFor = signal<number | 'new' | null>(null);
   protected readonly appliedFilter = signal('');
   protected readonly importResult = signal<ImportResult | null>(null);
+  protected readonly exportNotice = signal(false);
+
+  private exportNoticeTimer: ReturnType<typeof setTimeout> | undefined;
 
   async ngOnInit(): Promise<void> {
     await this.load('');
@@ -39,6 +42,15 @@ export class MainScreen implements OnInit {
 
   protected edit(id: number): void {
     this.formFor.set(id);
+  }
+
+  protected exportStarted(): void {
+    clearTimeout(this.exportNoticeTimer);
+    this.exportNotice.set(true);
+
+    this.exportNoticeTimer = setTimeout(() => {
+      this.exportNotice.set(false);
+    }, 2000);
   }
 
   protected async importFile(fileInput: HTMLInputElement): Promise<void> {

@@ -103,7 +103,10 @@ contracts:
 # Valida un XML exportado contra el XSD del doc
 # uso: just validate export.xml
 validate FILE:
-    xmllint --schema contracts/schema.xsd {{FILE}} --noout
+    docker run --rm \
+      -v "$(realpath {{FILE}})":/data/file.xml:ro \
+      -v "$PWD/contracts":/data/contracts:ro \
+      alpine:3.20 sh -c "apk add --no-cache -q libxml2-utils && xmllint --schema /data/contracts/schema.xsd /data/file.xml --noout"
 
 # --- end-to-end ---
 

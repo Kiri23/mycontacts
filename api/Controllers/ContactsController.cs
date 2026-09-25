@@ -63,6 +63,14 @@ public class ContactsController : ControllerBase
         return contact;
     }
 
+    [HttpGet("contacts/export")]
+    public async Task<FileContentResult> Export([FromServices] ContactExporter exporter)
+    {
+        byte[] xml = await exporter.ExportAsync();
+
+        return File(xml, "application/xml", "contacts.xml");
+    }
+
     [HttpPost("contacts")]
     public async Task<ActionResult<ContactDetail>> Create(ContactInput input)
     {
