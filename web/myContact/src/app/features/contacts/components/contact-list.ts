@@ -1,11 +1,11 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { ContactRow } from '../contact-row.model';
-import { PhoneMask } from '../phone-mask';
-import { UsDateTime } from '../us-date-time';
+import { ContactRow } from '../models/contact-row.model';
+import { PhoneMaskPipe } from '../formatting/phone-mask-pipe';
+import { UsDateTimePipe } from '../formatting/us-date-time-pipe';
 
 @Component({
   selector: 'app-contact-list',
-  imports: [PhoneMask, UsDateTime],
+  imports: [PhoneMaskPipe, UsDateTimePipe],
   templateUrl: './contact-list.html',
   styleUrl: './contact-list.css',
 })

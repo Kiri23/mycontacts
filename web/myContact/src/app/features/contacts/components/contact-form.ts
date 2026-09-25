@@ -5,8 +5,8 @@ import { FormField, disabled, form, maxLength, pattern, required, submit } from 
 import { ValidationFailure } from '../../../core/http/validation-failure';
 import { ContactsData } from '../contacts-data';
 import { PhoneInput } from './phone-input';
-import { ContactDetail } from '../contact-detail.model';
-import { ContactInput } from '../contact-input.model';
+import { ContactDetail } from '../models/contact-detail.model';
+import { ContactInput } from '../models/contact-input.model';
 
 const TEN_DIGITS = /^[0-9]{10}$/;
 const EMAIL = /^(?=.{1,254}$)(?=.{1,64}@)[a-zA-Z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;

@@ -1,10 +1,10 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ContactRow } from './contact-row.model';
-import { ContactDetail } from './contact-detail.model';
-import { ContactInput } from './contact-input.model';
-import { ImportResult } from './import-result.model';
+import { ContactRow } from './models/contact-row.model';
+import { ContactDetail } from './models/contact-detail.model';
+import { ContactInput } from './models/contact-input.model';
+import { ImportResult } from './models/import-result.model';
 
 @Service()
 export class ContactsData {

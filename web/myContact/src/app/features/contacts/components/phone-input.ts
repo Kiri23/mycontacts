@@ -1,6 +1,6 @@
 import { Component, input, model, output } from '@angular/core';
 import { FormValueControl, transformedValue } from '@angular/forms/signals';
-import { cursorAfterDigits, digitsOf, formatPhoneAsTyped } from '../format';
+import { cursorAfterDigits, digitsOf, formatPhoneAsTyped } from '../formatting/format';
 
 @Component({
   selector: 'app-phone-input',

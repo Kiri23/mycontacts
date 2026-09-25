@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Session } from '../../core/session/session';
-import { ContactRow } from './contact-row.model';
+import { ContactRow } from './models/contact-row.model';
 import { ContactsData } from './contacts-data';
-import { ImportResult } from './import-result.model';
+import { ImportResult } from './models/import-result.model';
 import { ContactList } from './components/contact-list';
 import { ContactForm } from './components/contact-form';
 
