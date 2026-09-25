@@ -310,6 +310,13 @@ else
 fi
 pause
 
+say "Loading the 10 seed contacts ..."
+if just reset dev; then
+  say "✓ the database has the 10 seed contacts"
+else
+  SKIPPED+=("load the seed contacts: just reset")
+fi
+
 finish
 say "Open $WEB_URL and log in with any username."
 say "Stop it with: just down dev"

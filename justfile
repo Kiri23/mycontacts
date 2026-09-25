@@ -1,75 +1,80 @@
-# myContacts — command runner
+# myContacts: command runner
 #
-# `just` sin argumentos lista las recetas disponibles.
-# Las variables de la base salen de .env (que no se commitea). DB_NAME dice a cual
-# base apuntan migrate y count: myContacts_dev en este checkout. Para prod:
+# Run `just` with no arguments to list the recipes.
+# Database variables come from .env (not committed). DB_NAME tells migrate and count
+# which database to use: myContacts_dev in this checkout. For prod:
 # DB_NAME=myContacts just migrate
 
 set dotenv-load := true
 
-DB_CONTAINER := "mycontacts-db"
+DB_CONTAINER := env("DB_CONTAINER", "mycontacts-db")
 SQLCMD := "/opt/mssql-tools18/bin/sqlcmd"
-DB_HOST := "100.93.155.2,1433"
+DB_HOST := env("DB_HOST", "100.93.155.2,1433")
 EF_CONN := "Server=" + DB_HOST + ";User Id=sa;TrustServerCertificate=True"
 
-# Lista las recetas
+# List the recipes
 default:
     @just --list
 
-# --- base de datos ---
+# --- database ---
 
-# Abre un prompt interactivo de SQL dentro del contenedor
+# Open an interactive SQL prompt inside the container
 db:
     docker exec -it {{DB_CONTAINER}} {{SQLCMD}} -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C
 
-# Corre un archivo .sql contra la base
-# uso: just sql db/schema.sql
+# usage: just sql db/schema.sql
+# Run a .sql file against the database
 sql FILE:
     docker exec -i {{DB_CONTAINER}} {{SQLCMD}} -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C < {{FILE}}
 
-# Corre una query suelta
-# uso: just q "SELECT COUNT(*) FROM Contacts"
+# usage: just q "SELECT COUNT(*) FROM Contacts"
+# Run a single query
 q QUERY:
     docker exec -i {{DB_CONTAINER}} {{SQLCMD}} -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -Q "{{QUERY}}"
 
-# Lista las bases que existen
+# List the databases
 dbs:
     @just q "SELECT name FROM sys.databases"
 
-# Cuenta los contactos — el oracle del IMPORT vive acá (seed=10, post-import=13)
+# Count the contacts (10 after the seed, 13 after importing contacts.csv)
 count:
-    @just q "USE $DB_NAME; SELECT COUNT(*) AS Contactos FROM Contacts"
+    @just q "USE $DB_NAME; SELECT COUNT(*) AS Contacts FROM Contacts"
 
-# Deja la base en los 10 contactos del seed, pasando por el login (el reset exige sesion)
-# uso: just reset | just reset http://vps2.tailc0560d.ts.net:4200
-reset BASE="https://mycontacts.kiri231.com":
+# usage: just reset | just reset prod
+# Reset the database to the 10 seed contacts, logging in first (reset requires a session)
+reset MODE="dev":
     #!/usr/bin/env bash
     set -euo pipefail
+    case "{{MODE}}" in
+        dev) base="http://localhost:4200" ;;
+        prod) base="https://mycontacts.kiri231.com" ;;
+        *) echo "unknown mode: {{MODE}} (use dev or prod)"; exit 1 ;;
+    esac
     jar=$(mktemp)
     trap 'rm -f "$jar"' EXIT
-    curl -sf -c "$jar" -o /dev/null -H "Content-Type: application/json" -d '{"username":"just"}' {{BASE}}/api/login
-    result=$(curl -sf -b "$jar" -X POST {{BASE}}/api/reset)
-    echo "reset {{BASE}} -> $result"
+    curl -sf -c "$jar" -o /dev/null -H "Content-Type: application/json" -d '{"username":"just"}' "$base/api/login"
+    result=$(curl -sf -b "$jar" -X POST "$base/api/reset")
+    echo "reset {{MODE}} ($base) -> $result"
 
-# --- contenedores ---
+# --- containers ---
 #
-# Todas piden el modo: dev o prod. Son dos proyectos de Compose que corren a
-# la vez — prod (mycontacts) en el dominio publico, dev (mycontacts-dev) en
-# Tailscale. No hay compose por defecto: cada comando dice a cual le habla.
+# Every recipe here takes the mode: dev or prod. They are two Compose projects that
+# run side by side: prod (mycontacts) on the public domain, dev (mycontacts-dev) on
+# Tailscale. The mode defaults to dev, so prod is only touched when you name it.
 
-# Levanta dev. Prod no se levanta a mano: cambia solo por push (just deploy)
-# uso: just up dev
-up MODE:
+# usage: just up dev
+# Start dev. Prod is never started by hand: it changes only on push (just deploy)
+up MODE="dev":
     #!/usr/bin/env bash
     set -euo pipefail
     if [ "{{MODE}}" = "prod" ]; then
-        echo "prod cambia solo por push: usa just deploy (despliega lo que esta en master)"
+        echo "prod changes only on push: use just deploy (it deploys what is on master)"
         exit 1
     fi
     docker compose -f compose.{{MODE}}.yaml up -d --build --remove-orphans
 
-# Dispara el deploy de prod en GitHub Actions y lo sigue en vivo
-# Despliega master tal como esta en GitHub, no tus cambios sin pushear
+# Deploys master as it is on GitHub, not your unpushed changes
+# Trigger the prod deploy in GitHub Actions and follow it live
 deploy:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -78,32 +83,32 @@ deploy:
     run_id=$(gh run list --workflow deploy.yml --limit 1 --json databaseId --jq ".[0].databaseId")
     gh run watch "$run_id" --exit-status
 
-# Los baja (los datos sobreviven, estan en el volumen)
-down MODE:
+# Stop the stack. Dev data is lost (its database has no volume); prod data survives
+down MODE="dev":
     docker compose -f compose.{{MODE}}.yaml down
 
-# Estado
-ps MODE:
+# Show container status
+ps MODE="dev":
     docker compose -f compose.{{MODE}}.yaml ps
 
-# Logs en vivo — de todo, o de un servicio
-# uso: just logs dev | just logs dev web
-logs MODE *SERVICE:
+# usage: just logs dev | just logs dev web
+# Follow the logs, of everything or of one service
+logs MODE="dev" *SERVICE:
     docker compose -f compose.{{MODE}}.yaml logs -f {{SERVICE}}
 
-# Reinicia un servicio — necesario tras editar angular.json o proxy.conf.json
-# uso: just restart dev web
-restart MODE SERVICE:
+# usage: just restart web | just restart web prod
+# Restart a service (needed after editing angular.json or proxy.conf.json)
+restart SERVICE MODE="dev":
     docker compose -f compose.{{MODE}}.yaml restart {{SERVICE}}
 
-# Cualquier otro comando de compose
-# uso: just dc dev exec backend bash
-dc MODE *ARGS:
+# usage: just dc dev exec backend bash
+# Any other compose command
+dc MODE="dev" *ARGS:
     docker compose -f compose.{{MODE}}.yaml {{ARGS}}
 
-# --- contratos externos ---
+# --- external contracts ---
 
-# Re-descarga seed.json, contacts.csv y schema.xsd desde ehrez.com
+# Download seed.json, contacts.csv and schema.xsd again from ehrez.com
 contracts:
     mkdir -p contracts
     cd contracts && curl -sO https://www.ehrez.com/dev/resources/myContacts/seed.json
@@ -111,8 +116,8 @@ contracts:
     cd contracts && curl -sO https://www.ehrez.com/dev/resources/myContacts/schema.xsd
     @ls -la contracts
 
-# Valida un XML exportado contra el XSD del doc
-# uso: just validate export.xml
+# usage: just validate export.xml
+# Validate an exported XML file against the XSD from the design document
 validate FILE:
     docker run --rm \
       -v "$(realpath {{FILE}})":/data/file.xml:ro \
@@ -121,23 +126,23 @@ validate FILE:
 
 # --- end-to-end ---
 
-# Corre los tests e2e en un Chromium headless contra dev, o contra la URL que le pases
-# uso: just e2e | just e2e https://mycontacts.kiri231.com
+# usage: just e2e | just e2e https://mycontacts.kiri231.com
+# Run the e2e tests in headless Chromium against dev, or against the URL you pass
 e2e BASE="http://localhost:4200":
     docker build -q -t mycontacts-e2e e2e > /dev/null
     docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/e2e":/app/e2e -v "$PWD/contracts":/app/contracts:ro -e E2E_BASE={{BASE}} -e E2E_HOST_RULES -e E2E_RUN_ID="$(date +%Y%m%d-%H%M%S)" mycontacts-e2e node --test --test-concurrency=1 --test-reporter=spec
 
-# --- migraciones de EF Core ---
+# --- EF Core migrations ---
 
-# Crea una migracion nueva
-# uso: just migration InitialCreate
+# usage: just migration InitialCreate
+# Create a new migration
 migration NAME:
     cd api && ConnectionStrings__Default="{{EF_CONN}};Database=$DB_NAME;Password=$MSSQL_SA_PASSWORD" dotnet ef migrations add {{NAME}}
 
-# Aplica las migraciones pendientes a la base
+# Apply pending migrations to the database
 migrate:
     cd api && ConnectionStrings__Default="{{EF_CONN}};Database=$DB_NAME;Password=$MSSQL_SA_PASSWORD" dotnet ef database update
 
-# Lista las migraciones y cuales estan aplicadas
+# List the migrations and which ones are applied
 migrations:
     cd api && ConnectionStrings__Default="{{EF_CONN}};Database=$DB_NAME;Password=$MSSQL_SA_PASSWORD" dotnet ef migrations list
