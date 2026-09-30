@@ -79,15 +79,6 @@ jobs:
           && docker compose -f compose.prod.yaml up -d --no-build --remove-orphans
           && docker logout ghcr.io"
 
-      # scp reescribe el Caddyfile montado, pero Caddy corre sin --watch y
-      # compose no recrea el contenedor si el servicio no cambió: sin esto, un
-      # cambio que solo toque el Caddyfile no llega. Usa el admin API (2019).
-      - name: Reload Caddy with the new Caddyfile
-        run: >
-          ssh -o StrictHostKeyChecking=accept-new ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
-          "cd ${{ env.DEPLOY_DIR }}
-          && docker compose -f compose.prod.yaml exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile"
-
       - name: Report the status through Cloudflare
         continue-on-error: true
         run: >
