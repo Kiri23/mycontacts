@@ -28,6 +28,12 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    # kiri-edge es la red compartida con las otras apps de vps2 (kiri-design,
+    # por ahora): Caddy las alcanza por nombre de contenedor. Solo Caddy se
+    # une; la base y el backend se quedan en la red por defecto del proyecto.
+    networks:
+      - default
+      - kiri-edge
 
   backend:
     build:
@@ -47,3 +53,8 @@ volumes:
   mycontacts-data:
   caddy-data:
   caddy-config:
+
+networks:
+  kiri-edge:
+    # La crea deploy.yml en vps2 antes del up; compose no la maneja.
+    external: true

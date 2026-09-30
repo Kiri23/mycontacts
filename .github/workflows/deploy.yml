@@ -55,6 +55,13 @@ jobs:
           compose.prod.yaml Caddyfile
           ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}:${{ env.DEPLOY_DIR }}/
 
+      # Antes del login: si este paso falla, vps2 no queda con la sesión de
+      # GHCR abierta (el logout va al final del up).
+      - name: Create the shared kiri-edge network if it is missing
+        run: >
+          ssh -o StrictHostKeyChecking=accept-new ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
+          "docker network inspect kiri-edge >/dev/null 2>&1 || docker network create kiri-edge"
+
       - name: Log vps2 into GHCR with the job token
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

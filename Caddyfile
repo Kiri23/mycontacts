@@ -1,3 +1,7 @@
 mycontacts.kiri231.com {
 	reverse_proxy backend:8080
 }
+
+design.kiri231.com {
+	reverse_proxy kiri-design:8080
+}
