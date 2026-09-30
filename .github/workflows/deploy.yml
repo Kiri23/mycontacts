@@ -56,13 +56,14 @@ jobs:
           ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}:${{ env.DEPLOY_DIR }}/
 
       # El 80/443 es del borde compartido (Kiri23/kiriInfra, services/kiri-edge).
-      # Sin él corriendo, el `up --remove-orphans` de abajo borraría el caddy
-      # viejo y la app quedaría sin entrada: mejor no deployar.
-      - name: Check that the shared edge is up
+      # Si mycontacts-caddy todavía corre, el borde no hizo su migración: el
+      # `up --remove-orphans` de abajo lo borraría y la app quedaría sin
+      # entrada. Una vez borrado el contenedor, este chequeo pasa siempre.
+      - name: Refuse to deploy while the old Caddy still serves
         run: >
           ssh -o StrictHostKeyChecking=accept-new ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
-          "docker ps -q --filter name=^kiri-edge-server$ --filter status=running | grep -q .
-          || { echo 'kiri-edge-server no corre: deployá primero Kiri23/kiriInfra services/kiri-edge'; exit 1; }"
+          "if docker ps -q --filter name=^mycontacts-caddy$ --filter status=running | grep -q .;
+          then echo 'mycontacts-caddy sigue corriendo: deployá primero el borde de Kiri23/kiriInfra (services/kiri-edge)'; exit 1; fi"
 
       # Antes del login: si este paso falla, vps2 no queda con la sesión de
       # GHCR abierta (el logout va al final del up).
@@ -79,18 +80,13 @@ jobs:
           ssh -o StrictHostKeyChecking=accept-new ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
           "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
 
-      # Solo db y backend: el caddy queda como esté. Mientras la migración al
-      # borde compartido (Kiri23/kiriInfra#33) esté a medias, el borde ya pudo
-      # haber parado mycontacts-caddy; un `up` plano lo volvería a arrancar,
-      # chocaría con el 80/443 del borde y compose abortaría con el backend
-      # parado. El paso 3 borra el servicio caddy y vuelve al `up` plano.
       - name: Pull and start the new image
         run: >
           ssh -o StrictHostKeyChecking=accept-new ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
           "cd ${{ env.DEPLOY_DIR }}
           && export IMAGE_TAG=${{ github.sha }}
           && docker compose -f compose.prod.yaml pull backend
-          && docker compose -f compose.prod.yaml up -d --no-build --remove-orphans db backend
+          && docker compose -f compose.prod.yaml up -d --no-build --remove-orphans
           && docker logout ghcr.io"
 
       - name: Report the status through Cloudflare
