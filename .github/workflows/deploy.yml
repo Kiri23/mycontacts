@@ -49,11 +49,20 @@ jobs:
           tags: tag:ci
           ping: ${{ vars.VPS_HOST }}
 
-      - name: Copy compose and Caddyfile to vps2
+      - name: Copy compose to vps2
         run: >
           scp -o StrictHostKeyChecking=accept-new
-          compose.prod.yaml Caddyfile
+          compose.prod.yaml
           ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}:${{ env.DEPLOY_DIR }}/
+
+      # El 80/443 es del borde compartido (Kiri23/kiriInfra, services/kiri-edge).
+      # Sin él corriendo, el `up --remove-orphans` de abajo borraría el caddy
+      # viejo y la app quedaría sin entrada: mejor no deployar.
+      - name: Check that the shared edge is up
+        run: >
+          ssh -o StrictHostKeyChecking=accept-new ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
+          "docker ps -q --filter name=^kiri-edge-server$ --filter status=running | grep -q .
+          || { echo 'kiri-edge-server no corre: deployá primero Kiri23/kiriInfra services/kiri-edge'; exit 1; }"
 
       # Antes del login: si este paso falla, vps2 no queda con la sesión de
       # GHCR abierta (el logout va al final del up).

@@ -17,18 +17,6 @@ services:
     volumes:
       - mycontacts-data:/var/opt/mssql
 
-  caddy:
-    image: caddy:2
-    container_name: mycontacts-caddy
-    restart: unless-stopped
-    ports:
-      - "2.24.108.234:80:80"
-      - "2.24.108.234:443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-
   backend:
     build:
       context: .
@@ -43,10 +31,9 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Default: "Server=db,1433;Database=myContacts;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
     # kiri-edge es la red del borde compartido de vps2 (Kiri23/kiriInfra,
-    # services/kiri-edge). Su controller lee estas labels y le arma el sitio
-    # al Caddy de borde. Mientras ese borde no exista, las labels no hacen
-    # nada y el caddy de arriba sigue sirviendo por backend:8080 en default.
-    # La base se queda solo en default: no queda expuesta a otras apps.
+    # services/kiri-edge), dueño del 80/443. Su controller lee estas labels y
+    # le arma el sitio al Caddy de borde. La base se queda solo en default:
+    # no queda expuesta a otras apps.
     networks:
       - default
       - kiri-edge
@@ -56,8 +43,6 @@ services:
 
 volumes:
   mycontacts-data:
-  caddy-data:
-  caddy-config:
 
 networks:
   kiri-edge:
