@@ -50,7 +50,7 @@ all the data.
 | Web | Angular 22 (standalone components, signals, Signal Forms) |
 | API | ASP.NET Core on .NET 10, Entity Framework Core |
 | Database | SQL Server 2022 |
-| Edge | Caddy 2, with automatic HTTPS |
+| Edge | Shared Caddy at the edge of the VPS ([Kiri23/kiriInfra](https://github.com/Kiri23/kiriInfra/tree/main/services/kiri-edge)), with automatic HTTPS; this app joins it with two labels |
 
 Production runs as a Docker Compose project on a single VPS. Every push to `master`
 builds an image in GitHub Actions, publishes it to GHCR, and redeploys. After each
